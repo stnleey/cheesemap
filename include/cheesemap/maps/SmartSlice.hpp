@@ -144,7 +144,7 @@ namespace chs::slice
 			resolution_type diff;
 
 			(((diff = p[Is] - box_.min()[Is]),
-			  (diff = std::clamp(diff, 0.0, box_.max()[Is] - box_.min()[Is])),
+			  (diff = std::clamp<resolution_type>(diff, 0.0, box_.max()[Is] - box_.min()[Is])),
 			  (std::get<Is>(idx) = static_cast<std::size_t>(diff / std::get<Is>(resolutions_)))),
 			 ...);
 

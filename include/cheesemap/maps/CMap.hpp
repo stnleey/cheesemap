@@ -90,7 +90,7 @@ namespace chs
 			resolution_type diff;
 
 			(((diff = p[Is] - box_.min()[Is]),
-			  (diff = std::clamp(diff, 0.0, box_.max()[Is] - box_.min()[Is])),
+			  (diff = std::clamp<resolution_type>(diff, 0.0, box_.max()[Is] - box_.min()[Is])),
 			  (std::get<Is>(idx) = static_cast<gbl_idx_type>(diff / std::get<Is>(resolutions_)))),
 			 ...);
 
@@ -232,6 +232,25 @@ namespace chs
 			}
 
 			return points;
+		}
+
+		/**
+		 * @brief Calls fn(cell) for every non-empty cell that overlaps the box.
+		 *
+		 * The cells contain all points inside the box, but also points outside of it. This allows to
+		 * collect the candidates of several close points once instead of once per point.
+		 */
+		template<typename Function_t>
+		inline void for_each_cell_in_box(const box_type & box, Function_t && fn) const
+		{
+			const auto min = coord2indices(box.min());
+			const auto max = coord2indices(box.max());
+
+			for (const auto & indices : chs::cartesian<Dim>(min, max))
+			{
+				const auto * const cell_ptr = at(indices);
+				if (cell_ptr and not cell_ptr->empty()) { fn(*cell_ptr); }
+			}
 		}
 
 		[[nodiscard]] inline auto knn(const std::integral auto k, const Point_type & p) const

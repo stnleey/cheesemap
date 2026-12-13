@@ -33,6 +33,26 @@ Note that different slices can have different sparsity patterns, resembling the 
 
 Of course, which flavour is best for you depends on the specific use case.
 
+# Moving points
+If the points move, a `chs::Dense` map can be updated instead of built again:
+
+```cpp
+std::vector<Point> points = /* ... */;
+chs::Dense<Point>  map(points, resolution);
+
+for (/* each time step */)
+{
+	move(points);
+	map.update(points);
+	// ... query the map as usual
+}
+```
+
+Only the points that changed their cell are moved. Points may also be added or removed at the end of the vector.
+The map stores pointers to the points: if the vector was reallocated, call `update()` before the next query.
+
+`map.update(points, chs::flags::build::PARALLEL)` uses several threads if OpenMP is enabled in the compiler.
+
 # Citation
 
 If you use `🧀map` in your research, please cite the latest paper(s):
